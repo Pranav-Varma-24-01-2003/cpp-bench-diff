@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.exe
+*.out
+counterexample.txt
+bench-report.md
+bench-report.json

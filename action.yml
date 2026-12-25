@@ -1,0 +1,55 @@
+name: "cpp-bench-diff"
+description: "Differential fuzzer & latency regression gate for C++ optimizations."
+branding:
+  icon: "zap"
+  color: "blue"
+
+inputs:
+  baseline:
+    description: "Path to baseline C++ source file."
+    required: true
+  candidate:
+    description: "Path to candidate C++ source file."
+    required: true
+  generator:
+    description: "Path to input generator (.py or executable)."
+    required: true
+  cases:
+    description: "Number of randomized test cases."
+    required: false
+    default: "50"
+  seed:
+    description: "Deterministic RNG seed."
+    required: false
+    default: "42"
+  flags:
+    description: "Compiler flags."
+    required: false
+    default: "-O2 -std=c++17"
+  max-regression:
+    description: "Fail if candidate p50 latency regresses beyond this percentage."
+    required: false
+    default: ""
+  markdown:
+    description: "Output path for Markdown report."
+    required: false
+    default: "bench-report.md"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run cpp-bench-diff
+      shell: bash
+      run: |
+        CMD=(python3 "${{ github.action_path }}/cpp_bench_diff.py"
+          --baseline "${{ inputs.baseline }}"
+          --candidate "${{ inputs.candidate }}"
+          --generator "${{ inputs.generator }}"
+          --cases "${{ inputs.cases }}"
+          --seed "${{ inputs.seed }}"
+          --flags "${{ inputs.flags }}"
+          --markdown "${{ inputs.markdown }}")
+        if [ -n "${{ inputs.max-regression }}" ]; then
+          CMD+=(--max-regression "${{ inputs.max-regression }}")
+        fi
+        "${CMD[@]}"
